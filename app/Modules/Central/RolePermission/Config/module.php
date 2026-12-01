@@ -12,9 +12,9 @@ return array (
   'provider' => 'App\\Modules\\Central\\RolePermission\\Providers\\RolePermissionServiceProvider',
   'routes' => 
   array (
-    'web' => '/app/app/Modules/Central/RolePermission/Routes/web.php',
-    'api' => '/app/app/Modules/Central/RolePermission/Routes/api.php',
+    'web' => '/home/wasim/projectDhiraj/erp/ims/app/Modules/Central/RolePermission/Routes/web.php',
+    'api' => '/home/wasim/projectDhiraj/erp/ims/app/Modules/Central/RolePermission/Routes/api.php',
   ),
-  'migration_path' => '/app/app/Modules/Central/RolePermission/Database/Migrations',
+  'migration_path' => '/home/wasim/projectDhiraj/erp/ims/app/Modules/Central/RolePermission/Database/Migrations',
   'seeder' => 'App\\Modules\\Central\\RolePermission\\Database\\Seeders\\RolePermissionSeeder',
 );

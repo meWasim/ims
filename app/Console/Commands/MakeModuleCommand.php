@@ -1217,7 +1217,8 @@ PHP;
 use {$namespace}\Controllers\Api\\{$name}Controller;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth:sanctum')
+Route::prefix('api')
+    ->middleware('auth:sanctum')
     ->name('api.')
     ->group(function () {
 

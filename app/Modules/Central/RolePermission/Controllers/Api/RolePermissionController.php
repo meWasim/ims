@@ -2,11 +2,8 @@
 
 namespace App\Modules\Central\RolePermission\Controllers\Api;
 
-use App\Modules\Central\RolePermission\DTOs\CreateRolePermissionDTO;
-use App\Modules\Central\RolePermission\DTOs\UpdateRolePermissionDTO;
 use App\Modules\Central\RolePermission\Requests\StoreRolePermissionRequest;
 use App\Modules\Central\RolePermission\Requests\UpdateRolePermissionRequest;
-use App\Modules\Central\RolePermission\Resources\RolePermissionResource;
 use App\Modules\Central\RolePermission\Services\RolePermissionService;
 use Illuminate\Http\JsonResponse;
 
@@ -17,47 +14,58 @@ class RolePermissionController
     ) {
     }
 
-    public function index()
+    public function index(): JsonResponse
     {
-        return RolePermissionResource::collection(
-            $this->service->all()
-        );
+        return response()->json([
+            'roles' => $this->service->getRoles(),
+            'permissions' => $this->service->getPermissions(),
+        ]);
     }
 
     public function store(
         StoreRolePermissionRequest $request
     ): JsonResponse {
-        $model = $this->service->create(
-            CreateRolePermissionDTO::fromArray(
-                $request->validated()
-            )
+        $roleId = $request->validated('role_id');
+
+        if (empty($roleId) && filled($request->validated('role_name', ''))) {
+            $role = $this->service->createRole(
+                $request->validated('role_name')
+            );
+            $roleId = $role->id;
+        }
+
+        $role = $this->service->save(
+            $roleId,
+            (array) $request->validated('permission_ids', [])
         );
 
-        return (new RolePermissionResource($model))
-            ->response()
-            ->setStatusCode(201);
+        return response()->json([
+            'message' => 'Role created and permissions assigned successfully.',
+            'role' => $role,
+        ], 201);
     }
 
     public function show(
         int|string $id
-    ): RolePermissionResource {
-        return new RolePermissionResource(
-            $this->service->find($id)
+    ): JsonResponse {
+        return response()->json(
+            $this->service->getRole($id)
         );
     }
 
     public function update(
         UpdateRolePermissionRequest $request,
         int|string $id
-    ): RolePermissionResource {
-        return new RolePermissionResource(
-            $this->service->update(
-                $id,
-                UpdateRolePermissionDTO::fromArray(
-                    $request->validated()
-                )
-            )
+    ): JsonResponse {
+        $role = $this->service->save(
+            $id,
+            (array) $request->validated('permission_ids', [])
         );
+
+        return response()->json([
+            'message' => 'Permissions updated successfully.',
+            'role' => $role,
+        ]);
     }
 
     public function destroy(
@@ -66,7 +74,7 @@ class RolePermissionController
         $this->service->delete($id);
 
         return response()->json([
-            'message' => 'RolePermission deleted successfully.',
+            'message' => 'Role deleted successfully.',
         ]);
     }
 }
