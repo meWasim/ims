@@ -3,46 +3,56 @@
 namespace App\Modules\Central\RolePermission\Services;
 
 use App\Modules\Central\RolePermission\Contracts\RolePermissionRepositoryInterface;
-use App\Modules\Central\RolePermission\DTOs\CreateRolePermissionDTO;
-use App\Modules\Central\RolePermission\DTOs\UpdateRolePermissionDTO;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionService
 {
     public function __construct(
-        private readonly RolePermissionRepositoryInterface $repository
+        protected RolePermissionRepositoryInterface $repository
     ) {
     }
 
-    public function all()
+    public function getRoles()
     {
-        return $this->repository->all();
+        return $this->repository
+            ->getRolesWithPermissions();
     }
 
-    public function find(
+    public function getPermissions()
+    {
+        return $this->repository
+            ->getPermissions();
+    }
+
+    public function createRole(
+        string $name
+    ): Role {
+        return $this->repository
+            ->createRole(trim($name));
+    }
+
+    public function getRole(
         int|string $id
-    ) {
-        return $this->repository->find($id);
+    ): Role {
+        return $this->repository
+            ->find($id);
     }
 
-    public function create(
-        CreateRolePermissionDTO $dto
-    ) {
-        return $this->repository->create($dto);
-    }
-
-    public function update(
-        int|string $id,
-        UpdateRolePermissionDTO $dto
-    ) {
-        return $this->repository->update(
-            $id,
-            $dto
-        );
+    public function save(
+        int|string $roleId,
+        array $permissionIds
+    ): Role {
+        return $this->repository
+            ->syncPermissions(
+                $roleId,
+                array_values($permissionIds)
+            );
     }
 
     public function delete(
         int|string $id
     ): bool {
-        return $this->repository->delete($id);
+        return $this->repository
+            ->delete($id);
     }
 }

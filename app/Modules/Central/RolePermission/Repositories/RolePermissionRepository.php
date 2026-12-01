@@ -3,50 +3,82 @@
 namespace App\Modules\Central\RolePermission\Repositories;
 
 use App\Modules\Central\RolePermission\Contracts\RolePermissionRepositoryInterface;
-use App\Modules\Central\RolePermission\DTOs\CreateRolePermissionDTO;
-use App\Modules\Central\RolePermission\DTOs\UpdateRolePermissionDTO;
-use App\Modules\Central\RolePermission\Models\RolePermission;
+use Illuminate\Database\Eloquent\Collection;
+use RuntimeException;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
 class RolePermissionRepository implements RolePermissionRepositoryInterface
 {
-    public function all()
+    public function getRolesWithPermissions(): Collection
     {
-        return RolePermission::query()->get();
+        return Role::query()
+            ->with('permissions')
+            ->get();
+    }
+
+    public function getPermissions(): Collection
+    {
+        return Permission::query()
+            ->get();
+    }
+
+    public function createRole(
+        string $name
+    ): Role {
+        return Role::query()
+            ->firstOrCreate([
+                'name' => $name,
+                'guard_name' => 'web',
+            ]);
     }
 
     public function find(
         int|string $id
-    ) {
-        return RolePermission::query()
+    ): Role {
+        return Role::query()
+            ->with('permissions')
             ->findOrFail($id);
     }
 
-    public function create(
-        CreateRolePermissionDTO $dto
-    ) {
-        return RolePermission::query()->create(
-            $dto->toArray()
-        );
-    }
+    public function syncPermissions(
+        int|string $roleId,
+        array $permissionIds
+    ): Role {
+        $role = Role::query()
+            ->findOrFail($roleId);
 
-    public function update(
-        int|string $id,
-        UpdateRolePermissionDTO $dto
-    ) {
-        $model = $this->find($id);
-
-        $model->update(
-            $dto->toArray()
+        $role->syncPermissions(
+            array_map(
+                fn ($permissionId) => (int) $permissionId,
+                array_values($permissionIds)
+            )
         );
 
-        return $model->refresh();
+        return $role->load('permissions');
     }
 
     public function delete(
         int|string $id
     ): bool {
-        return (bool) $this
-            ->find($id)
-            ->delete();
+        $role = $this->find($id);
+        $userModel = getModelForGuard($role->guard_name);
+
+        if (! is_string($userModel) || ! class_exists($userModel)) {
+            $defaultGuard = config('auth.defaults.guard');
+            $defaultUserModel = is_string($defaultGuard)
+                ? getModelForGuard($defaultGuard)
+                : null;
+
+            if (! is_string($defaultUserModel) || ! class_exists($defaultUserModel)) {
+                throw new RuntimeException(
+                    "Cannot delete role [{$role->name}]: no user model is configured for guard [{$role->guard_name}] or the default guard."
+                );
+            }
+
+            $role->guard_name = $defaultGuard;
+        }
+
+        return (bool) $role->delete();
     }
 }

@@ -2,27 +2,30 @@
 
 namespace App\Modules\Central\RolePermission\Contracts;
 
-use App\Modules\Central\RolePermission\DTOs\CreateRolePermissionDTO;
-use App\Modules\Central\RolePermission\DTOs\UpdateRolePermissionDTO;
+use Illuminate\Database\Eloquent\Collection;
+use Spatie\Permission\Models\Role;
 
 interface RolePermissionRepositoryInterface
 {
-    public function all();
+    public function getRolesWithPermissions(): Collection;
+
+    public function getPermissions(): Collection;
+
+    public function createRole(
+        string $name
+    ): Role;
 
     public function find(
         int|string $id
-    );
+    ): Role;
 
-    public function create(
-        CreateRolePermissionDTO $dto
-    );
-
-    public function update(
-        int|string $id,
-        UpdateRolePermissionDTO $dto
-    );
+    public function syncPermissions(
+        int|string $roleId,
+        array $permissionIds
+    ): Role;
 
     public function delete(
         int|string $id
     ): bool;
 }
+

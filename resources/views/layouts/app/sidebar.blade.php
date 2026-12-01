@@ -21,24 +21,19 @@
                     {{ __('Dashboard') }}
                 </flux:sidebar.item>
 
-                <flux:sidebar.item icon="shield-check" :href="route('roles.index')"
-                    :current="request()->routeIs('roles.*')" wire:navigate>
-                    {{ __('Roles') }}
+                <flux:sidebar.item icon="shield-check" :href="route('role-permissions.index')"
+                    :current="request()->routeIs('role-permissions.*')" wire:navigate>
+                    {{ __('Roles&Permissions') }}
                 </flux:sidebar.item>
 
-                @if (\Illuminate\Support\Facades\Route::has('log-viewers.index'))
-                    @can('logs.view')
-                        <flux:sidebar.item icon="document-text" :href="route('log-viewers.index')"
-                            :current="request()->routeIs('log-viewers.*')" wire:navigate>
-                            {{ __('Application Logs') }}
-                        </flux:sidebar.item>
-                    @endcan
-                @endif
+                <flux:sidebar.item icon="document-text" :href="route('log-viewers.index')"
+                    :current="request()->routeIs('log-viewers.*')" wire:navigate>
+                    {{ __('Application Logs') }}
+                </flux:sidebar.item>
 
-                {{-- <flux:sidebar.item icon="key" :href="route('permissions.index')"
-                    :current="request()->routeIs('permissions.*')" wire:navigate>
-                    {{ __('Permissions') }}
-                </flux:sidebar.item> --}}
+
+
+
 
             </flux:sidebar.group>
         </flux:sidebar.nav>

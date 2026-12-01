@@ -5,6 +5,8 @@ namespace App\Modules\Central\RolePermission\Providers;
 use App\Modules\Central\RolePermission\Contracts\RolePermissionRepositoryInterface;
 use App\Modules\Central\RolePermission\Repositories\RolePermissionRepository;
 use Illuminate\Support\ServiceProvider;
+use App\Modules\Central\RolePermission\Observers\PermissionObserver;
+use Spatie\Permission\Models\Permission;
 
 class RolePermissionServiceProvider extends ServiceProvider
 {
@@ -67,5 +69,9 @@ class RolePermissionServiceProvider extends ServiceProvider
                 $migrationPath
             );
         }
+
+
+        // Observe the Role model to handle events like creating, updating, and deleting roles
+        Permission::observe(PermissionObserver::class);
     }
 }

@@ -2,8 +2,6 @@
 
 namespace App\Modules\Central\RolePermission\Controllers\Web;
 
-use App\Modules\Central\RolePermission\DTOs\CreateRolePermissionDTO;
-use App\Modules\Central\RolePermission\DTOs\UpdateRolePermissionDTO;
 use App\Modules\Central\RolePermission\Requests\StoreRolePermissionRequest;
 use App\Modules\Central\RolePermission\Requests\UpdateRolePermissionRequest;
 use App\Modules\Central\RolePermission\Services\RolePermissionService;
@@ -20,27 +18,27 @@ class RolePermissionController
     public function index(): View
     {
         return view(
-            'role-permissions.index',
+            'role-permissions::index',
             [
-                'rolePermissions' => $this->service->all(),
+                'roles' => $this->service->getRoles(),
+                'permissions' => $this->service->getPermissions(),
             ]
         );
     }
 
-    public function create(): View
+    public function create(): RedirectResponse
     {
-        return view(
-            'role-permissions.create'
+        return redirect()->route(
+            'role-permissions.index'
         );
     }
 
     public function store(
         StoreRolePermissionRequest $request
     ): RedirectResponse {
-        $this->service->create(
-            CreateRolePermissionDTO::fromArray(
-                $request->validated()
-            )
+        $this->service->save(
+            $request->validated('role_id'),
+            (array) $request->validated('permission_ids', [])
         );
 
         return redirect()->route(
@@ -50,23 +48,17 @@ class RolePermissionController
 
     public function show(
         int|string $id
-    ): View {
-        return view(
-            'role-permissions.show',
-            [
-                'data' => $this->service->find($id),
-            ]
+    ): RedirectResponse {
+        return redirect()->route(
+            'role-permissions.index'
         );
     }
 
     public function edit(
         int|string $id
-    ): View {
-        return view(
-            'role-permissions.edit',
-            [
-                'data' => $this->service->find($id),
-            ]
+    ): RedirectResponse {
+        return redirect()->route(
+            'role-permissions.index'
         );
     }
 
@@ -74,11 +66,9 @@ class RolePermissionController
         UpdateRolePermissionRequest $request,
         int|string $id
     ): RedirectResponse {
-        $this->service->update(
+        $this->service->save(
             $id,
-            UpdateRolePermissionDTO::fromArray(
-                $request->validated()
-            )
+            (array) $request->validated('permission_ids', [])
         );
 
         return redirect()->route(
